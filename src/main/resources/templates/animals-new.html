@@ -23,7 +23,7 @@
   ║  6. Add POST /animals → create + redirect                        ║                                            ║
   ╚══════════════════════════════════════════════════════════════════╝
 -->
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,58 +39,52 @@
     input, select, textarea { padding: 0.4rem; border: 1px solid #ccc; border-radius: 4px; width: 100%; box-sizing: border-box; }
     button { padding: 0.6rem 1.2rem; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; width: fit-content; }
     button:hover { background: #1d4ed8; }
+    .error { color: #dc2626; font-size: 0.9rem; }
     .back-link { display: inline-block; margin-top: 1rem; color: #2563eb; }
   </style>
 </head>
 <body>
 
-  <!-- Navigation — same on every page -->
-  <nav>
-    <a href="/">Home</a>
-    <a href="/animals">All animals</a>
-    <a href="/animals/new">Add animal</a>
-  </nav>
+<nav>
+  <a th:href="@{/}">Home</a>
+  <a th:href="@{/animals}">All animals</a>
+  <a th:href="@{/animals/new}">Add animal</a>
+</nav>
 
-  <main>
-    <h1>Add a new animal</h1>
+<main>
+  <h1>Add a new animal</h1>
 
-    <!--
-      TODO: replace action="/animals" with th:action="@{/animals}"
-            add th:object="${form}" to <form>
-            replace name="..." on each input with th:field="*{fieldName}"
-    -->
-    <form action="/animals" method="post">
+  <form th:action="@{/animals}" th:object="${form}" method="post">
 
-      <label for="name">Name</label>
-      <input id="name" name="name" type="text" required placeholder="e.g. Milo">
+    <label for="name">Name</label>
+    <input id="name" th:field="*{name}" type="text" placeholder="e.g. Milo">
+    <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</span>
 
-      <label for="type">Type</label>
-      <select id="type" name="type">
-        <option value="">— choose —</option>
-        <option value="CAT">Cat</option>
-        <option value="DOG">Dog</option>
-        <option value="OTHER">Other</option>
-      </select>
+    <label for="type">Type</label>
+    <select id="type" th:field="*{type}">
+      <option value="">— choose —</option>
+      <option th:each="t : ${types}" th:value="${t}" th:text="${t}">TYPE</option>
+    </select>
 
-      <label for="breed">Breed</label>
-      <input id="breed" name="breed" type="text" placeholder="e.g. Siamese">
+    <label for="breed">Breed</label>
+    <input id="breed" th:field="*{breed}" type="text" placeholder="e.g. Siamese">
 
-      <label for="age">Age (years)</label>
-      <input id="age" name="age" type="number" min="0" placeholder="e.g. 3">
+    <label for="age">Age (years)</label>
+    <input id="age" th:field="*{age}" type="number" min="0" placeholder="e.g. 3">
+    <span class="error" th:if="${#fields.hasErrors('age')}" th:errors="*{age}">Age error</span>
 
-      <label for="description">Description</label>
-      <textarea id="description" name="description" rows="3"
-                placeholder="A short description of the animal's personality"></textarea>
+    <label for="description">Description</label>
+    <textarea id="description" th:field="*{description}" rows="3"
+              placeholder="A short description of the animal's personality"></textarea>
 
-                  <label for="imageUrl">Image filename</label>
-                  <input id="imageUrl" name="imageUrl" type="text"
-                    placeholder="luna.jpg">
+    <label for="imageUrl">Image URL or filename</label>
+    <input id="imageUrl" th:field="*{imageUrl}" type="text" placeholder="/images/animals/Luna.jpeg">
 
-      <button type="submit">Add animal</button>
-    </form>
+    <button type="submit">Add animal</button>
+  </form>
 
-    <a href="/animals" class="back-link">← Back to list</a>
-  </main>
+  <a th:href="@{/animals}" class="back-link">← Back to list</a>
+</main>
 
 </body>
 </html>
