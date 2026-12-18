@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  TASK A — ADD THYMELEAF                                          ║
+  ╠══════════════════════════════════════════════════════════════════╣
+  ║  This is a plain static HTML file — the animal list is           ║
+  ║  hard-coded and the form does not work yet.                      ║
+  ║                                                                  ║
+  ║  Your job:                                                       ║
+  ║  1. Move this file to:                                           ║
+  ║       src/main/resources/templates/animals.html                  ║
+  ║  2. Add the Thymeleaf namespace to <html>:                       ║
+  ║       xmlns:th="http://www.thymeleaf.org"                        ║
+  ║  3. Create AnimalPageController (in controller/)                 ║
+  ║       @GetMapping("/animals")  → pass List<AnimalResponse>       ║
+  ║       @GetMapping("/animals/new") → pass empty AnimalForm        ║
+  ║       @PostMapping("/animals") → call service, redirect          ║
+  ║  4. Replace the hard-coded <li> elements with th:each            ║
+  ║  5. Add th:src / th:alt to the <img> tags                        ║
+  ║     Keep width/height/object-fit as plain HTML attributes        ║
+  ║  6. Update the form action with th:action and bind               ║
+  ║     fields with th:object / th:field                             ║                                                                  ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shelter Animals</title>
+  <style>
+    body { font-family: sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    nav { background: #f1f5f9; padding: 0.6rem 1rem; border-radius: 6px; margin-bottom: 1.5rem; }
+    nav a { margin-right: 1rem; text-decoration: none; color: #2563eb; }
+    nav a:hover { text-decoration: underline; }
+    h1 { border-bottom: 2px solid #333; padding-bottom: 0.4rem; }
+    ul { list-style: none; padding: 0; }
+    li { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: flex-start; }
+    li img { border-radius: 4px; }
+    .info { flex: 1; }
+    .status-available { color: green; font-weight: bold; }
+    .status-adopted   { color: #999;  font-weight: bold; }
+    .links { margin-top: 1.5rem; }
+    .links a { margin-right: 1rem; color: #2563eb; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a th:href="@{/}">Home</a>
+  <a th:href="@{/animals}">All animals</a>
+  <a th:href="@{/animals/new}">Add animal</a>
+</nav>
+
+<main>
+  <h1>Shelter Animals</h1>
+
+  <section aria-label="Animal list">
+    <ul>
+      <li th:each="animal : ${animals}">
+        <img th:src="${animal.imageUrl}"
+             th:alt="${animal.name}"
+             width="300"
+             height="200"
+             style="object-fit: cover;">
+        <div class="info">
+          <strong th:text="${animal.name}">Name</strong>
+          — <span th:text="${animal.type}">TYPE</span>
+          | <span th:text="${animal.breed}">Breed</span>
+          | Age: <span th:text="${animal.age}">0</span>
+          <span th:if="${animal.status.name() == 'AVAILABLE'}" class="status-available" th:text="${animal.status}">AVAILABLE</span>
+          <span th:if="${animal.status.name() == 'ADOPTED'}" class="status-adopted" th:text="${animal.status}">ADOPTED</span>
+          <p th:text="${animal.description}">Description</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="links">
+    <a th:href="@{/animals/new}">Add new animal</a>
+    <a href="/swagger-ui/index.html">API Docs (Swagger UI)</a>
+  </div>
+</main>
+
+</body>
+</html>
